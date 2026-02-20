@@ -1,0 +1,126 @@
+<!-- templates/tickets/liste_tickets.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Liste des tickets</h2>
+    </div>
+    <div class="col text-end">
+        <a href="{% url 'creer_ticket' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nouveau ticket
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5>Filtres</h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="statut" class="form-label">Statut</label>
+                        <select name="statut" id="statut" class="form-select">
+                            <option value="">Tous</option>
+                            <option value="en_attente" {% if statut_actuel == 'en_attente' %}selected{% endif %}>En attente</option>
+                            <option value="en_cours" {% if statut_actuel == 'en_cours' %}selected{% endif %}>En cours</option>
+                            <option value="resolu" {% if statut_actuel == 'resolu' %}selected{% endif %}>Résolu</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="priorite" class="form-label">Priorité</label>
+                        <select name="priorite" id="priorite" class="form-select">
+                            <option value="">Toutes</option>
+                            <option value="faible" {% if priorite_actuelle == 'faible' %}selected{% endif %}>Faible</option>
+                            <option value="moyenne" {% if priorite_actuelle == 'moyenne' %}selected{% endif %}>Moyenne</option>
+                            <option value="elevee" {% if priorite_actuelle == 'elevee' %}selected{% endif %}>Élevée</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="recherche" class="form-label">Recherche</label>
+                        <input type="text" name="recherche" id="recherche" class="form-control" 
+                               value="{{ recherche }}" placeholder="Titre ou description...">
+                    </div>
+                    
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i> Appliquer les filtres
+                        </button>
+                        <a href="{% url 'liste_tickets' %}" class="btn btn-secondary">
+                            <i class="bi bi-eraser"></i> Réinitialiser
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Titre</th>
+                                <th>Créateur</th>
+                                <th>Type</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th>Technicien</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                            <tr>
+                                <td>#{{ ticket.id }}</td>
+                                <td>{{ ticket.titre|truncatechars:40 }}</td>
+                                <td>{{ ticket.createur.get_full_name|default:ticket.createur.username }}</td>
+                                <td>{{ ticket.get_type_probleme_display }}</td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.priorite == 'elevee' %}danger{% elif ticket.priorite == 'moyenne' %}warning{% else %}success{% endif %}">
+                                        {{ ticket.get_priorite_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.statut == 'resolu' %}success{% elif ticket.statut == 'en_cours' %}info{% else %}secondary{% endif %}">
+                                        {{ ticket.get_statut_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if ticket.technicien %}
+                                        {{ ticket.technicien.get_full_name|default:ticket.technicien.username }}
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ ticket.date_creation|date:"d/m/Y" }}</td>
+                                <td>
+                                    <a href="{% url 'detail_ticket' ticket.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center">Aucun ticket trouvé</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

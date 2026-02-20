@@ -1,0 +1,106 @@
+<!-- templates/tickets/tableau_de_bord.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Tableau de bord</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total tickets</h5>
+                <p class="card-text display-4">{{ stats.total }}</p>
+            </div>
+        </div>
+    </div>
+    
+    {% if user.role == 'admin' or user.role == 'technicien' %}
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">En attente</h5>
+                <p class="card-text display-4">{{ stats.en_attente }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">En cours</h5>
+                <p class="card-text display-4">{{ stats.en_cours }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Résolus</h5>
+                <p class="card-text display-4">{{ stats.resolu }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="card">
+            <div class="card-header">
+                <h5>Tickets récents</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Titre</th>
+                                <th>Type</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets_recents %}
+                            <tr>
+                                <td>#{{ ticket.id }}</td>
+                                <td>{{ ticket.titre|truncatechars:30 }}</td>
+                                <td>{{ ticket.get_type_probleme_display }}</td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.priorite == 'elevee' %}danger{% elif ticket.priorite == 'moyenne' %}warning{% else %}success{% endif %}">
+                                        {{ ticket.get_priorite_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if ticket.statut == 'resolu' %}success{% elif ticket.statut == 'en_cours' %}info{% else %}secondary{% endif %}">
+                                        {{ ticket.get_statut_display }}
+                                    </span>
+                                </td>
+                                <td>{{ ticket.date_creation|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'detail_ticket' ticket.id %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i> Voir
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">Aucun ticket trouvé</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
